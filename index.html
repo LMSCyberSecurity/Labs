@@ -376,14 +376,9 @@
           <svg class="dd-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <ul class="dd-menu" role="listbox" aria-label="Project Based Learning">
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 9" data-subject="PBL Cybersecurity">PBL Cybersecurity-G9</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 10" data-subject="PBL Cybersecurity">PBL Cybersecurity-G10</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 11" data-subject="PBL Cybersecurity">PBL Cybersecurity-G11</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 12" data-subject="PBL Cybersecurity">PBL Cybersecurity-G12</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 9" data-subject="PBL Computer Studies">PBL Computer Studies-G9</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 10" data-subject="PBL Computer Studies">PBL Computer Studies-G10</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 11" data-subject="PBL Computer Studies">PBL Computer Studies-G11</li>
-          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 12" data-subject="PBL Computer Studies">PBL Computer Studies-G12</li>
+          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 10" data-subject="Project Based Learning" data-local="pbl-g10">Grade 10</li>
+          <li class="dd-option" role="option" tabindex="-1" data-grade="Grade 11" data-subject="Project Based Learning" data-local="pbl-g11">Grade 11</li>
+          <li class="dd-option" role="option" tabindex="-1" data-grade="Elective Cybersecurity" data-subject="Project Based Learning" data-local="pbl-cyber">Elective Cybersecurity</li>
         </ul>
       </div>
 
@@ -419,7 +414,14 @@
     /* ===== Paste your Apps Script Web app URL here ===== */
     const API_URL = "https://script.google.com/macros/s/AKfycbyl2wbgTIYyfbkr55PFNAy9J8Jb8pQN1A2UtiNeDYHYqB-WRpjadEHDI7m1Dzwvxz6ETA/exec";
 
-    const modal      = document.getElementById("accessModal");
+    /* ===== Local access (PBL dropdown) — checked in this page, no Apps Script ===== */
+    const LOCAL_ACCESS = {
+      "pbl-g10":   { code: "2024", url: "https://loneedulabs.github.io/G10LogicGates/" },
+      "pbl-g11":   { code: "8216", url: "https://loneedulabs.github.io/PblG11/" },
+      "pbl-cyber": { code: "3745", url: "https://loneedulabs.github.io/PblG11/" }
+    };
+
+    const modal     = document.getElementById("accessModal");
     const modalGrade = document.getElementById("modalGrade");
     const modalSubj  = document.getElementById("modalSubject");
     const form       = document.getElementById("accessForm");
@@ -465,7 +467,7 @@
 
       options.forEach(function (opt, i) {
         opt.addEventListener("click", function () {
-          selected = { grade: opt.dataset.grade, subject: opt.dataset.subject || dd.dataset.subject };
+          selected = { grade: opt.dataset.grade, subject: opt.dataset.subject || dd.dataset.subject, local: opt.dataset.local || null };
           closeDropdowns(null);
           openModal(toggle);
         });
@@ -527,6 +529,19 @@
       e.preventDefault();
       const code = codeInput.value.trim();
       if (!code) { setError("Enter your access code."); codeInput.focus(); return; }
+
+      // PBL options: check the code locally
+      if (selected.local) {
+        const entry = LOCAL_ACCESS[selected.local];
+        if (entry && code === entry.code) {
+          modal.classList.remove("open");
+          openLms(entry.url);
+        } else {
+          setError("Incorrect access code. Check it and try again.");
+          codeInput.select();
+        }
+        return;
+      }
 
       setLoading(true);
       setError("");
